@@ -107,6 +107,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 .seg button:first-child{border-inline-start:0}
 .seg button.sel{background:var(--ink);color:var(--bg)}
 #mWarm{background:#ffd23f;color:#2b2118;font-size:18px}
+.mbtns{display:flex;flex-wrap:wrap;gap:10px}#mFree{background:#4cc96f;color:#2b2118;font-size:18px}
 .world{background:var(--card);border:4px solid var(--line);border-radius:20px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);overflow:hidden}
 .wh{background:var(--wc);color:#2b2118;padding:14px 16px;border-inline-end:4px solid var(--line)}
 .wh b{font-size:13px}.wh h3{font-size:22px;margin:2px 0}.wh p{margin:0;font-size:14px;font-weight:800}
@@ -126,7 +127,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
   <div class="mtop"><div class="mtin"><div class="mhead"><img src="img/idle.webp" alt="" width="358" height="520"><h2>ステージをえらぼう</h2></div><div id="mStat"></div></div></div>
   <div class="mwrap">
     <div class="mbar">
-      <button id="mWarm">まずはウォームアップ（30秒）</button>
+      <div class="mbtns"><button id="mWarm">まずはウォームアップ（30秒）</button><button id="mFree">自由に遊ぶ</button></div>
       <div class="seg" id="mDiff" role="group" aria-label="難しさ"></div>
     </div>
     <div id="worlds"></div>
@@ -137,6 +138,49 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
       <button id="sCode">つづきコード</button>
       <button id="sReset">はじめからやり直す</button>
     </div>
+  </div>
+</section>
+
+<!-- ===== フリープレイ ===== -->
+<style>
+#sFree{padding:0 0 40px}
+#sFree .mtop{background:#4cc96f;color:#2b2118}
+.fsub{font-weight:800}
+.fwrap{display:grid;gap:14px}
+.fbox{background:var(--card);border:4px solid var(--line);border-radius:20px;padding:14px 16px}
+.fbox h3{font-size:18px;margin-bottom:10px}
+.fbox h3 output{display:inline-block;min-width:3ch;margin-inline-start:6px;color:var(--acc)}
+.fbox.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-size:15px;min-height:42px;padding:6px 14px;box-shadow:0 3px 0 var(--line)}
+.chips button.sel{background:var(--ink);color:var(--bg)}
+.chips i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);margin-inline-end:6px;vertical-align:-2px}
+.fkb{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.fkb .kr{display:flex;gap:6px}
+.fkb button{width:clamp(30px,5.5vw,50px);min-height:42px;padding:0;font-size:16px;box-shadow:0 3px 0 var(--line);background:color-mix(in srgb,var(--f) 22%,var(--card))}
+.fkb button.sel{background:var(--f);color:#2b1a10;transform:translateY(-2px)}
+.fkb button:not(.sel){opacity:.5;box-shadow:none}
+.fnote{font-size:14px;color:var(--mute);margin:10px 0 0;text-align:center}
+#fBpm{width:100%;accent-color:var(--acc);min-height:44px}
+.fscale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-weight:800}
+.fbox .seg{width:max-content;max-width:100%;flex-wrap:wrap}
+.fgo{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#fStart{font-size:20px;padding:10px 34px}
+</style>
+<section id="sFree" class="scr">
+  <div class="mtop"><div class="mtin"><div class="mhead"><img src="img/good.webp" alt="" width="409" height="520"><h2>フリープレイ</h2></div><div class="fsub">記録には残らないので、好きなだけ練習しよう</div></div></div>
+  <div class="mwrap fwrap">
+    <div class="fbox"><h3>1. ミニゲーム</h3><div class="chips" id="fGame"></div></div>
+    <div class="fbox"><h3>2. 練習するキー</h3><div class="chips" id="fSet"></div><div class="fkb" id="fKb"></div><p class="fnote" id="fKnote"></p></div>
+    <div class="fbox two">
+      <div><h3>3. テンポ<output id="fBpmV"></output></h3><input type="range" id="fBpm" min="60" max="140" step="4" aria-label="テンポ"><div class="fscale"><span>ゆっくり 60</span><span>140 はやい</span></div></div>
+      <div><h3>4. リズムの細かさ</h3><div class="seg" id="fLv" role="group" aria-label="リズムの細かさ"></div></div>
+    </div>
+    <div class="fbox two">
+      <div><h3>5. 長さ</h3><div class="seg" id="fLen" role="group" aria-label="長さ"></div></div>
+      <div><h3>6. 指ガイド（どのキーか光らせる）</h3><div class="seg" id="fGuide" role="group" aria-label="指ガイド"></div></div>
+    </div>
+    <div class="fgo"><button id="fBack">マップへ</button><button id="fStart" class="main">スタート！</button></div>
   </div>
 </section>
 
@@ -668,7 +712,7 @@ function bgmFade(to){
   if(Math.abs(d)<.03){bgm.volume=to;clearInterval(bgmTimer);if(to===0)bgm.pause();return}
   bgm.volume=Math.max(0,Math.min(1,v+Math.sign(d)*.04))},40);
 }
-function bgmFor(id){bgmFade(bgmOk&&S.bgm!==false&&!document.hidden&&['sTitle','sMap','sResult'].includes(id)?.4:0)}
+function bgmFor(id){bgmFade(bgmOk&&S.bgm!==false&&!document.hidden&&['sTitle','sMap','sResult','sFree'].includes(id)?.4:0)}
 function bgmLabel(){const on=S.bgm!==false;$('#bgmBtn').textContent=on?'♪ 音楽：オン':'♪ 音楽：オフ';$('#bgmBtn').setAttribute('aria-pressed',on)}
 $('#bgmBtn').addEventListener('click',()=>{S.bgm=S.bgm===false;save();bgmLabel();bgmOk=true;bgmFor(scr)});
 for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{if(!bgmOk){bgmOk=true;bgmFor(scr)}},{capture:true});
@@ -858,13 +902,62 @@ function applySkin(sk){
  if(!$('#eMe .mk'))$('#eMe').innerHTML=MONKEY;
 }
 const chrL=()=>$('#eLead .chr');
+/* ---------- フリープレイ ---------- */
+const KEYSETS=[{n:'F・J',k:'fj'},{n:'ホームポジション',k:'asdfjkl;'},{n:'ホーム＋G H',k:'asdfghjkl;'},{n:'上の段',k:'qwertyuiop'},{n:'下の段',k:'zxcvbnm,.'},{n:'ぜんぶ',k:'qwertyuiopasdfghjkl;zxcvbnm,.'},{n:'ローマ字の単語',w:5},{n:'ローマ字の文',w:6}];
+const LENS=[30,60,120];
+S.free=Object.assign({game:-1,set:0,keys:'fj',bpm:88,lv:0,len:60,guide:0},S.free||{});
+function makeFree(c){
+ const r=rng(Math.random()*1e9|0),ks=c.set>=0?KEYSETS[c.set]:null;
+ const words=ks&&ks.w?WORLDS[ks.w-1].st.map(x=>x.words).join(' ').split(' '):null;
+ const bpm=c.bpm,barSec=240/bpm,phrases=[];let bars=1,p=0,deck=[];
+ while((bars+1)*barSec<c.len||phrases.length<2){
+  const skin=c.game<0?Math.floor(r()*SKINS.length):c.game;
+  let ph;
+  if(words){if(!deck.length)deck=words.slice().sort(()=>r()-.5);ph=wordPhrase(deck.pop(),skin)}
+  else ph=letterPhrase({keys:c.keys,focus:c.keys,skin,lv:c.lv},p<1,r,c.lv);
+  phrases.push(ph);bars+=ph.bars*2;p++;
+ }
+ const gname=c.game<0?'おまかせ':SKINS[c.game].name;
+ return{idx:'free',d:c.guide,free:true,warm:false,bpm,phrases,song:null,title:`フリープレイ：${gname}`,dname:`テンポ${bpm}`};
+}
+function segHTML(names,i){return names.map((n,k)=>`<button data-v="${k}" class="${k===i?'sel':''}" aria-pressed="${k===i}">${n}</button>`).join('')}
+function openFree(){show('sFree');renderFree()}
+function renderFree(){
+ const F=S.free,isW=F.set>=0&&!!KEYSETS[F.set].w;
+ $('#fGame').innerHTML=`<button data-g="-1" class="${F.game<0?'sel':''}">おまかせ（毎回かわる）</button>`+SKINS.map((x,i)=>`<button data-g="${i}" class="${F.game===i?'sel':''}"><i style="background:${x.bg}"></i>${x.name}</button>`).join('');
+ $('#fSet').innerHTML=KEYSETS.map((k,i)=>`<button data-set="${i}" class="${F.set===i?'sel':''}">${k.n}</button>`).join('')+`<button data-set="-1" class="${F.set<0?'sel':''}">じぶんで選ぶ</button>`;
+ $('#fKb').hidden=isW;
+ $('#fKb').innerHTML=ROWS.map(r=>`<div class="kr">${r.map(k=>{const on=F.keys.includes(k);return `<button data-k="${esc(k)}" style="--f:var(${FVAR[FINGER[k]]})" class="${on?'sel':''}" aria-pressed="${on}">${esc(up(k))}</button>`}).join('')}</div>`).join('');
+ $('#fKnote').textContent=isW?'かな1文字を1拍で打ちます（例：か＝K・A）。リズムの細かさは関係ありません。':`えらんだキー：${[...F.keys].map(up).join(' ')}　（キーをクリックすると足したり外したりできます）`;
+ $('#fBpm').value=F.bpm;$('#fBpmV').textContent=F.bpm;
+ $('#fLv').innerHTML=segHTML(['4分音符だけ','8分音符も少し','8分音符多め'],F.lv);
+ $('#fLen').innerHTML=segHTML(['30秒','1分','2分'],LENS.indexOf(F.len));
+ $('#fGuide').innerHTML=segHTML(['いつも','お手本のとき','ミスしたとき'],F.guide);
+}
+const fset=fn=>e=>{const b=e.target.closest('button');if(!b)return;fn(b);save();renderFree()};
+$('#fGame').addEventListener('click',fset(b=>{S.free.game=+b.dataset.g}));
+$('#fSet').addEventListener('click',fset(b=>{const i=+b.dataset.set;S.free.set=i;if(i>=0&&KEYSETS[i].k)S.free.keys=KEYSETS[i].k}));
+$('#fKb').addEventListener('click',fset(b=>{
+ const k=b.dataset.k,F=S.free,has=F.keys.includes(k);
+ if(has&&F.keys.length<=1)return;
+ const set=new Set(F.keys);has?set.delete(k):set.add(k);
+ F.keys=ROWS.flat().filter(x=>set.has(x)).join('');
+ const m=KEYSETS.findIndex(x=>x.k===F.keys);F.set=m;
+}));
+$('#fBpm').addEventListener('input',e=>{S.free.bpm=+e.target.value;$('#fBpmV').textContent=S.free.bpm;save()});
+$('#fLv').addEventListener('click',fset(b=>{S.free.lv=+b.dataset.v}));
+$('#fLen').addEventListener('click',fset(b=>{S.free.len=LENS[+b.dataset.v]}));
+$('#fGuide').addEventListener('click',fset(b=>{S.free.guide=+b.dataset.v}));
+$('#fStart').addEventListener('click',()=>{audio();openPlay('free',S.free.guide)});
+$('#fBack').addEventListener('click',openMap);
+$('#mFree').addEventListener('click',openFree);
 function openPlay(idx,d){
  if(G&&G.out)stopAudio();
- const P=makeStage(idx,d);
+ const P=idx==='free'?makeFree(S.free):makeStage(idx,d);
  if(P.song){audio();P.sbuf=loadSong(P.song)}
  G={P,mode:'ready',hold:0,out:null};
  show('sPlay');
- $('#pTitle').textContent=`${P.title}（${DIFF[d].n}）`;$('#pProg').style.width='0';
+ $('#pTitle').textContent=`${P.title}（${P.dname||DIFF[d].n}）`;$('#pProg').style.width='0';
  delete $('#stage').dataset.skin;$('#scene').classList.remove('live');applySkin(P.phrases[0].skin);$('#notes').innerHTML='';$('#mode').textContent='';$('#mode').className='';$('#hint').textContent='';
  const ks=new Set();P.phrases.forEach(ph=>ph.notes.forEach(n=>n.opts.forEach(o=>[...o].forEach(c=>ks.add(c)))));
  G.keys=[...ks];dimKeys(G.keys);
@@ -1049,16 +1142,16 @@ function finishStage(){
  const score=Math.round((c.perfect+c.good*.6)/N*100);
  stopAudio();G.mode='done';setHL(null);dimKeys(null);
  let unlocked=false;
- if(!P.warm){
+ if(!P.warm&&!P.free){
   const b=S.best[P.idx]=S.best[P.idx]||{};b[P.d]=Math.max(b[P.d]||0,score);
   if(score>=60&&P.idx===S.cleared&&S.cleared<30){S.cleared++;unlocked=true}
   save();
  }
  const R=RATE.find(x=>score>=x.min);
  $('#sResult').style.setProperty('--rc',R.c);
- $('#rStage').textContent=`${P.title}（${DIFF[P.d].n}）`;
+ $('#rStage').textContent=`${P.title}（${P.dname||DIFF[P.d].n}）`;
  {const im=$('#rImg');im.src=`img/${R.img}.webp`;im.style.animation='none';void im.offsetWidth;im.style.animation=''}$('#rRate').textContent=R.n;$('#rNoMiss').hidden=c.miss!==0;
- $('#rMsg').textContent=P.warm?'ウォームアップ完了！ ステージに進もう。':R.msg+(unlocked?' 次のステージが開きました。':'');
+ $('#rMsg').textContent=P.warm?'ウォームアップ完了！ ステージに進もう。':P.free?R.msg.replace(' メダルゲット！','').replace('クリア！ ','')+'（フリープレイなので記録には残りません）':R.msg+(unlocked?' 次のステージが開きました。':'');
  $('#rScore').textContent=score;$('#rP').textContent=c.perfect;$('#rG').textContent=c.good;$('#rM').textContent=c.miss;
  const now=new Date(),z=n=>String(n).padStart(2,'0');
  $('#rWho').textContent=`${who()} ／ ${now.getFullYear()}/${z(now.getMonth()+1)}/${z(now.getDate())} ${z(now.getHours())}:${z(now.getMinutes())}`;
@@ -1066,8 +1159,8 @@ function finishStage(){
  if(score>=85)setTimeout(confetti,250);
  $('#rCode').textContent=makeCode();
  const nx=P.warm?S.cleared:P.idx+1;
- $('#rNext').disabled=!(nx<30&&nx<=S.cleared);
- $('#rNext').textContent=P.warm?'ステージへ':'つぎへ';
+ $('#rNext').disabled=P.free?false:!(nx<30&&nx<=S.cleared);
+ $('#rNext').textContent=P.free?'設定を変える':P.warm?'ステージへ':'つぎへ';
  show('sResult');$('#rRetry').focus();
 }
 function confetti(){
@@ -1075,7 +1168,7 @@ function confetti(){
   e.style.animationDuration=(1.8+Math.random()*1.6)+'s';e.style.animationDelay=(Math.random()*.6)+'s';e.style.rotate=Math.random()*180+'deg';document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}
 }
 $('#rRetry').addEventListener('click',()=>{audio();openPlay(G.P.idx,G.P.d)});
-$('#rNext').addEventListener('click',()=>{audio();openPlay(G.P.warm?Math.min(S.cleared,29):G.P.idx+1,G.P.d)});
+$('#rNext').addEventListener('click',()=>{if(G.P.free){openFree();return}audio();openPlay(G.P.warm?Math.min(S.cleared,29):G.P.idx+1,G.P.d)});
 $('#rMap').addEventListener('click',openMap);
 
 /* ---------- キー入力 ---------- */
