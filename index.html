@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>リズムタイピング</title>
 <meta name="claude:search" content="リズムに合わせてキーを打つ、ブラインドタッチ練習用のタイピングゲーム。キャラクターのお手本を聞いて同じリズムでまねして打ち、FとJから始めてホームポジション、上の段、下の段、ローマ字の単語と文へ進む。リズム天国のような手本まね型の音楽ゲームで、30ステージ、難しさ3段階、評価画面つき。">
+<link rel="preload" as="image" href="img/hit.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -31,13 +32,20 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 <style>
 #sTitle.on{display:grid;place-items:center;min-height:100vh;padding:24px 16px;background:var(--acc);color:#fff}
 .tbox{width:min(640px,100%);text-align:center}
+#sTitle .logo{margin-bottom:6px}
+@media(min-width:820px){.tbox{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero logo" "hero sub" "hero form" "hero credit";column-gap:40px;align-items:center}
+.tbox .logo{grid-area:logo;align-self:end}.tbox .tsub{grid-area:sub}.tbox .hero{grid-area:hero;width:100%;max-width:460px}.tbox .tform{grid-area:form}.tbox .credit{grid-area:credit}}
 .logo{font-size:clamp(44px,9vw,84px);line-height:1;letter-spacing:.02em;text-shadow:0 6px 0 #2b2118}
 .logo span{display:inline-block;animation:bounce 1.2s infinite}
 .logo span:nth-child(2n){animation-delay:.3s}
 @keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-12px)}}
 .tsub{font-size:18px;font-weight:800;margin:14px 0 20px}
-.dance{font-size:clamp(44px,8vw,70px);display:flex;justify-content:center;gap:18px;margin-bottom:20px}
-.dance span{animation:bounce .8s infinite}.dance span:nth-child(2){animation-delay:.2s}.dance span:nth-child(3){animation-delay:.4s}.dance span:nth-child(4){animation-delay:.6s}
+.hero{position:relative;width:min(300px,62vw);margin:0 auto 14px}
+.hero img{width:100%;height:auto;display:block;transform-origin:50% 100%;animation:groove .6s infinite;filter:drop-shadow(0 6px 0 rgba(43,33,24,.35))}
+@keyframes groove{0%,100%{transform:scale(1,1)}40%{transform:scale(1.04,.96)}70%{transform:scale(.98,1.03)}}
+.hero i{position:absolute;font-style:normal;font-weight:800;font-size:34px;color:#fff;text-shadow:0 3px 0 #2b2118;animation:note 1.8s infinite}
+.hero i:nth-of-type(1){right:-4%;top:20%}.hero i:nth-of-type(2){left:-6%;top:34%;animation-delay:.6s}.hero i:nth-of-type(3){right:6%;top:-4%;animation-delay:1.2s}
+@keyframes note{0%{opacity:0;transform:translateY(10px)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) rotate(-12deg)}}
 .tform{background:var(--card);color:var(--ink);border:4px solid #2b2118;border-radius:22px;padding:20px;box-shadow:0 8px 0 #2b2118}
 .tform .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:8px 0 16px;font-weight:800;font-size:18px}
 .tnote{font-size:14px;color:var(--mute);margin:12px 0 0}
@@ -47,7 +55,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
   <div class="tbox">
     <h1 class="logo"><span>リ</span><span>ズ</span><span>ム</span><br><span>タ</span><span>イ</span><span>ピ</span><span>ン</span><span>グ</span></h1>
     <p class="tsub">お手本を聞いて、同じリズムでまねして打とう。<br>キーボードは見ないで、画面と音に集中！</p>
-    <div class="dance" aria-hidden="true"><span>🐹</span><span>🍙</span><span>🐸</span><span>🐱</span></div>
+    <div class="hero"><img src="img/hit.webp" alt="ヘッドホンをつけてキーボードを打つおさる" width="507" height="520"><i>♪</i><i>♫</i><i>♪</i></div>
     <div class="tform">
       <div id="tWho">
         <div class="row">
@@ -71,13 +79,14 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 #cDot{width:120px;height:120px;border-radius:50%;margin:20px auto;background:var(--sup);border:4px solid var(--line);transition:transform .08s}
 #cDot.on{transform:scale(1.25);background:var(--acc)}
 #cMsg{font-weight:800;min-height:3em}
+.cwrap{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}.cimg{width:min(220px,50vw);height:auto}
 .cbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 </style>
 <section id="sCalib" class="scr">
   <div class="cbox">
     <h2>タイミング調整</h2>
     <p>「ポッ」という音が12回鳴ります。<br>5回目から、音に合わせて <b>スペースキー</b> を押してね。</p>
-    <div id="cDot"></div>
+    <div class="cwrap"><img src="img/type.webp" alt="" width="520" height="428" class="cimg"><div id="cDot"></div></div>
     <p id="cMsg">準備ができたら「スタート」</p>
     <div class="cbtns"><button id="cGo" class="main">スタート</button><button id="cSkip">マップへ</button></div>
   </div>
@@ -90,6 +99,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 .mtin{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .mtop h2{font-size:clamp(26px,4vw,36px)}
 #mStat{font-weight:800}
+.mhead{display:flex;align-items:center;gap:12px}.mhead img{height:76px;width:auto;margin:-6px 0 -16px;animation:groove 1.2s infinite;transform-origin:50% 100%}
 .mwrap{max-width:1100px;margin:0 auto;padding:16px}
 .mbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:6px 0 18px}
 .seg{display:flex;border:3px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 0 var(--line)}
@@ -113,7 +123,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 @media(max-width:700px){.world{grid-template-columns:1fr}.wh{border-inline-end:0;border-bottom:4px solid var(--line)}.stg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <section id="sMap" class="scr">
-  <div class="mtop"><div class="mtin"><h2>ステージをえらぼう</h2><div id="mStat"></div></div></div>
+  <div class="mtop"><div class="mtin"><div class="mhead"><img src="img/idle.webp" alt="" width="358" height="520"><h2>ステージをえらぼう</h2></div><div id="mStat"></div></div></div>
   <div class="mwrap">
     <div class="mbar">
       <button id="mWarm">まずはウォームアップ（30秒）</button>
@@ -174,6 +184,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 #ready.on{display:grid}
 .rbox{background:var(--card);color:var(--ink);border:4px solid var(--line);border-radius:22px;padding:20px 24px;text-align:center;width:min(560px,100%);box-shadow:0 8px 0 var(--line)}
 .rbox h2{font-size:clamp(24px,4vh,34px);margin-bottom:8px}
+.rimg{width:clamp(110px,24vh,190px);height:auto;display:block;margin:-6px auto 4px}
 .meter{height:20px;border:3px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0 6px}
 .meter i{display:block;height:100%;width:0;background:var(--acc)}
 /* --- もぐらたたきの場面 --- */
@@ -283,6 +294,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
     </div>
     <div id="judge"></div>
     <div id="ready"><div class="rbox">
+      <img class="rimg" src="img/ready.webp" alt="ホームポジションに手を置いたおさる" width="507" height="520">
       <h2>ホームポジションに手を置こう</h2>
       <p>左手は <b>A S D F</b>、右手は <b>J K L ;</b><br>人さし指は、ポッチのある <b>F</b> と <b>J</b> に。</p>
       <p><b>F と J を同時に長押し</b>するとスタート！</p>
@@ -299,10 +311,11 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 <!-- ===== 結果 ===== -->
 <style>
 #sResult.on{display:grid;place-items:center;min-height:100vh;padding:20px 16px;background:var(--rc,#ffd23f)}
-.res{width:min(680px,100%);background:var(--card);border:4px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 8px 0 var(--line);text-align:center}
+.res{width:min(680px,100%);padding-top:14px!important;background:var(--card);border:4px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 8px 0 var(--line);text-align:center}
 #rStage{font-weight:800;color:var(--mute)}
 #rRate{font-size:clamp(46px,9vw,76px);margin:6px 0 0}
-#rEmo{font-size:64px;line-height:1.1}
+#rImg{height:clamp(130px,26vh,210px);width:auto;display:block;margin:4px auto 0;transform-origin:50% 100%;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 #rMsg{font-weight:800;font-size:18px;margin:4px 0 12px}
 .rnum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
 .rnum div{border:3px solid var(--line);border-radius:14px;padding:6px}
@@ -316,7 +329,7 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 <section id="sResult" class="scr">
   <div class="res">
     <div id="rStage"></div>
-    <div id="rEmo"></div>
+    <img id="rImg" src="img/good.webp" alt="" width="409" height="520">
     <h2 id="rRate"></h2>
     <p id="rNoMiss" hidden style="margin:4px 0 0;font-weight:800;font-size:22px;color:var(--acc)">ノーミス！</p>
     <p id="rMsg"></p>
@@ -775,9 +788,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&scr==='sPl
 
 /* ---------- 結果 ---------- */
 const RATE=[
- {min:85,n:'ハイレベル',emo:'🎉',msg:'すばらしい！ メダルゲット！',c:'#ffd23f'},
- {min:60,n:'平凡',emo:'😊',msg:'クリア！ リズムに乗れてきたね。',c:'#a6ecb0'},
- {min:0,n:'いまひとつ',emo:'💦',msg:'もう一回やってみよう。指の場所を思い出してね。',c:'#c9d3e0'}
+ {min:85,n:'ハイレベル',img:'joy',msg:'すばらしい！ メダルゲット！',c:'#ffd23f'},
+ {min:60,n:'平凡',img:'good',msg:'クリア！ リズムに乗れてきたね。',c:'#a6ecb0'},
+ {min:0,n:'いまひとつ',img:'miss',msg:'もう一回やってみよう。指の場所を思い出してね。',c:'#c9d3e0'}
 ];
 function finishStage(){
  const P=G.P,c=G.cnt,N=c.perfect+c.good+c.miss||1;
@@ -792,7 +805,7 @@ function finishStage(){
  const R=RATE.find(x=>score>=x.min);
  $('#sResult').style.setProperty('--rc',R.c);
  $('#rStage').textContent=`${P.title}（${DIFF[P.d].n}）`;
- $('#rEmo').textContent=R.emo;$('#rRate').textContent=R.n;$('#rNoMiss').hidden=c.miss!==0;
+ {const im=$('#rImg');im.src=`img/${R.img}.webp`;im.style.animation='none';void im.offsetWidth;im.style.animation=''}$('#rRate').textContent=R.n;$('#rNoMiss').hidden=c.miss!==0;
  $('#rMsg').textContent=P.warm?'ウォームアップ完了！ ステージに進もう。':R.msg+(unlocked?' 次のステージが開きました。':'');
  $('#rScore').textContent=score;$('#rP').textContent=c.perfect;$('#rG').textContent=c.good;$('#rM').textContent=c.miss;
  const now=new Date(),z=n=>String(n).padStart(2,'0');
