@@ -359,6 +359,13 @@ select,input{font:inherit;font-size:16px;font-weight:800;border:3px solid var(--
 .mbox input{width:100%;text-transform:uppercase;letter-spacing:.06em}
 .mbox code{font-family:inherit;font-weight:800;font-size:18px;letter-spacing:.06em;overflow-wrap:anywhere}
 </style>
+<style>
+#bgmBtn{position:fixed;bottom:14px;right:14px;z-index:40;font-size:14px;min-height:40px;padding:4px 14px}
+body[data-scr=sPlay] #bgmBtn,body[data-scr=sCalib] #bgmBtn{display:none}
+
+</style>
+<button id="bgmBtn" aria-pressed="true">♪ 音楽：オン</button>
+<audio id="bgm" src="audio/menu.mp3" preload="auto" loop></audio>
 <div id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 
 <script>
@@ -486,8 +493,23 @@ function hitVoice(out,t,n,root){const f=mf(deg(root,keyDeg(n)));tone(out,t,f,.2,
 function missVoice(out,t){tone(out,t,110,.18,'sawtooth',.12);tone(out,t,104,.18,'sawtooth',.1)}
 
 /* ---------- 画面切り替え ---------- */
-let scr='title';
-function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));scr=id;window.scrollTo(0,0)}
+let scr='sTitle';
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));scr=id;document.body.dataset.scr=id;window.scrollTo(0,0);bgmFor(id)}
+
+/* ---------- BGM（タイトル・マップ・結果で流す） ---------- */
+const bgm=$('#bgm');let bgmOk=false,bgmTimer=0;
+function bgmFade(to){
+ clearInterval(bgmTimer);
+ if(to>0&&bgm.paused){bgm.volume=0;try{const p=bgm.play();p&&p.catch(()=>{})}catch(e){}}
+ bgmTimer=setInterval(()=>{const v=bgm.volume,d=to-v;
+  if(Math.abs(d)<.03){bgm.volume=to;clearInterval(bgmTimer);if(to===0)bgm.pause();return}
+  bgm.volume=Math.max(0,Math.min(1,v+Math.sign(d)*.04))},40);
+}
+function bgmFor(id){bgmFade(bgmOk&&S.bgm!==false&&!document.hidden&&['sTitle','sMap','sResult'].includes(id)?.4:0)}
+function bgmLabel(){const on=S.bgm!==false;$('#bgmBtn').textContent=on?'♪ 音楽：オン':'♪ 音楽：オフ';$('#bgmBtn').setAttribute('aria-pressed',on)}
+$('#bgmBtn').addEventListener('click',()=>{S.bgm=S.bgm===false;save();bgmLabel();bgmOk=true;bgmFor(scr)});
+for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>{if(!bgmOk){bgmOk=true;bgmFor(scr)}},{capture:true});
+document.addEventListener('visibilitychange',()=>bgmFor(scr));
 
 /* ---------- タイトル ---------- */
 $('#iCls').innerHTML=Array.from({length:8},(_,i)=>`<option>${i+1}</option>`).join('');
@@ -845,6 +867,7 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').cl
 
 
 /* はじめて開いたとき */
+bgmLabel();document.body.dataset.scr='sTitle';
 if(S.grade)$('#tStart').textContent='つづきから';
 }
 </script>
